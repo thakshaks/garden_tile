@@ -1,6 +1,8 @@
 import os
 
 SERVICE = os.environ["SERVICE"]
+if SERVICE == "marketplace":
+    DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024**2
 SECRET_KEY = os.getenv("SECRET_KEY", f"development-only-{SERVICE}")
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", SERVICE, "testserver"]
 ROOT_URLCONF = "config.urls"

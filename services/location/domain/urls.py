@@ -1,3 +1,6 @@
 """location API routes."""
 
-urlpatterns = []
+from django.urls import path
+from .discovery import discover
+
+urlpatterns = [path("internal/discover/", discover)]

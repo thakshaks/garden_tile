@@ -1,15 +1,22 @@
 import {useState,useEffect,useRef,type FormEvent} from 'react'
+import {Heart,Send,Bookmark,RefreshCw,X} from 'lucide-react'
+import {Empty} from './Shell'
+import Events from './Events'
 
-type Post = {id:number,author:string,own:boolean,kind:string,title:string,body:string,
+type Post = {published?:string,id:number,author:string,own:boolean,kind:string,title:string,body:string,
   public:boolean,groups:number[],draft:boolean,photo:string,likes:number,liked:boolean,saved:boolean}
 type Result = {groups:Record<string,string>,posts:Post[],next?:string}
 const feeds=['home','public','trending']
 const api='/api/core/posts/'
 const photo=(p:Post)=>api+p.id+'/photo/?v='+encodeURIComponent(p.photo)
 
-export default function Posts({profile,personal,csrf}:{profile:number,personal:boolean,csrf:string}) {
-  const link = new URLSearchParams(location.search).get('post')
-  const [tab,setTab]=useState(link?'link':'home')
+export default function Posts({profile,personal,csrf,initial,target}:{initial?:string,target?:number,profile:number,personal:boolean,csrf:string}) {
+  const link = target?String(target):location.hash?'':new URLSearchParams(location.search).get('post')
+  const [tab,setTab]=useState(initial||(link?'link':'home'))
+  const [detail,read]=useState<Post>()
+  const [quick,hold]=useState<Post>()
+  const press=useRef<number>(0)
+  const modal=useRef<HTMLDialogElement>(null)
   const [fresh,setFresh]=useState(false)
   const [pagingError,setPagingError]=useState(false)
   const more=useRef<HTMLButtonElement>(null)
@@ -110,10 +117,36 @@ export default function Posts({profile,personal,csrf}:{profile:number,personal:b
       else {await navigator.clipboard.writeText(url);setNotice('Link copied. Audience unchanged.')}
     } catch {setNotice('Share link: '+url)}
   }
-  return <fieldset disabled={busy} ref={top} className="min-w-0 space-y-4">
+  function actions(p:Post){
+    return <div className="actions">
+      <button aria-label={p.liked?'Unlike':'Like'} aria-pressed={p.liked} onClick={()=>{modal.current?.close();void act(p.liked?'unlike':'like',p)}}><Heart/>{quick?'Like':p.likes}</button>
+      <button onClick={()=>{modal.current?.close();void share(p)}}><Send/>Share</button>
+      <button aria-pressed={p.saved} onClick={()=>{modal.current?.close();void act(p.saved?'unsave':'save',p)}}><Bookmark/>{p.saved?'Saved':'Save'}</button>
+    </div>
+  }
+  function renderDetail(p?:Post){
+    if(!p)return null
+    return <div className="space-y-4">
+      <h2>{p.title||p.author}</h2>
+      <p>{p.author}</p>
+      {p.photo&&<img className="rounded-xl" src={photo(p)} alt={p.title}/>}
+      <p className="whitespace-pre-wrap">{p.body}</p>
+      {!p.draft&&actions(p)}
+      {p.own&&<div className="flex gap-4"><button onClick={()=>{modal.current?.close();edit(p)}}>Edit</button>
+        <button className="link" onClick={()=>{if(confirm('Permanently delete this post?')){modal.current?.close();void act('delete',p)}}}>Delete</button></div>}
+      {p.public&&!p.draft&&groups.length>0&&<details><summary>Forward to group</summary>
+        {groups.map(([id,name])=><button key={id} className="link mr-4" onClick={()=>{
+          const f=new FormData();f.set('group',id);modal.current?.close();void act('forward',p,f)
+        }}>{name}</button>)}
+      </details>}
+    </div>
+  }
+  return <>
+
+    <fieldset disabled={busy} ref={top} className="min-w-0 space-y-4">
     <div className="flex items-center justify-between flex-wrap gap-2">
-      <h2>Garden posts</h2>
-      {!editing && <button onClick={()=>edit({kind:'photo'})}>+ Create post</button>}
+      <h1>{editing?editing.id?'Edit post':'Create a post':({saved:'Saved posts',drafts:'Drafts',mine:'My posts',link:'Shared post'} as Record<string,string>)[tab]||'Garden feed'}</h1>
+      {!editing && <button onClick={()=>edit({kind:'photo'})}>New post</button>}
     </div>
     {notice && <p role="status" className="sticky top-2 bg-amber-100 p-3 rounded-xl">{notice}</p>}
     {editing ? <form onSubmit={submit}>
@@ -147,43 +180,43 @@ export default function Posts({profile,personal,csrf}:{profile:number,personal:b
         <button type="button" className="link" onClick={()=>setEditing(null)}>Cancel</button>
       </div>
     </form> : <>
-      <nav className="flex flex-wrap gap-4">
-        {Object.entries({home:'For you',public:'Public',trending:'Trending',latest:'Latest',mine:'My posts',saved:'Saved',drafts:'Drafts'}).map(([key,label])=>
-          <button key={key} className={'link '+(tab===key?'font-bold':'')} onClick={()=>{setNotice('');void load(key)}}>{label}</button>)}
-        <button className="link" onClick={()=>{setNotice('');void load(tab)}}>Refresh</button>
+      <nav className="chips">
+        {Object.entries({home:'For you',...(personal?{groups:'Groups',following:'Following',near:'Nearby'}:{}),public:'Public',trending:'Trending',latest:'Latest',mine:'My posts',saved:'Saved',drafts:'Drafts'}).map(([key,label])=>
+          <button key={key} aria-pressed={tab===key||key==='groups'&&tab.startsWith('group:')} onClick={()=>{setNotice('');if(key==='near'){location.hash='garden/nearby';return}void load(key)}}>{label}</button>)}
+        <button onClick={()=>{setNotice('');void load(tab)}} aria-label="Refresh feed"><RefreshCw size={17}/></button>
       </nav>
       {fresh && feeds.includes(tab) && <button className="sticky top-2" onClick={()=>{void load(tab);top.current?.scrollIntoView()}}>Refresh feed</button>}
-      {tab==='home' && <p className="text-sm">Your posts, groups and organisations you follow</p>}
+      
       {tab==='trending' && <p className="text-sm">Public posts ranked by likes and recency</p>}
-      {personal && <select aria-label="Group posts" value={tab.startsWith('group:')?tab:''}
-        onChange={e=>load(e.target.value||'latest')}>
-        <option value="">Browse a group</option>
+      {personal && (tab==='groups'||tab.startsWith('group:')) && <select aria-label="Group posts"  value={tab.startsWith('group:')?tab:''}
+        onChange={e=>load(e.target.value||'groups')}>
+        <option value="">All joined groups</option>
         {groups.map(([id,name])=><option key={id} value={'group:'+id}>{name}</option>)}
       </select>}
-      {!busy && !data.posts.length && <p>{tab==='link'?'Post unavailable for this profile.':'No posts here yet.'}</p>}
-      {data.posts.map(p=><article key={p.id} className="bg-white rounded-2xl p-5 space-y-3 shadow-sm">
-        <p className="text-sm">{p.author} · {p.draft?'Private draft':p.public?'Public':p.groups.map(id=>data.groups[id]).join(', ')||'Restricted'}</p>
-        {p.title && <h2>{p.title}</h2>}
-        {p.photo && <img loading="lazy" className="w-full rounded-xl" src={photo(p)} alt={p.title||'Garden photo'}/>}
-        <p className="whitespace-pre-wrap">{p.body}</p>
-        <div className="flex flex-wrap gap-4">
-          {!p.draft && <>
-            <button className="link" onClick={()=>act(p.liked?'unlike':'like',p)}>{p.liked?'Unlike':'Like'} · {p.likes}</button>
-            <button className="link" onClick={()=>share(p)}>Share link</button>
-            <button className="link" onClick={()=>act(p.saved?'unsave':'save',p)}>{p.saved?'Unsave':'Save'}</button>
-          </>}
-          {p.own && <>
-            <button className="link" onClick={()=>edit(p)}>Edit</button>
-            <button className="link" onClick={()=>confirm('Delete this post permanently?')&&act('delete',p)}>Delete</button>
-          </>}
+      <div className="wall">
+        <Events profile={profile} personal={personal} csrf={csrf} tab={tab}/>
+        {data.posts.map(p=><article className="tile" key={p.id}>
+          <button className="tilebody" onClick={()=>{if(!modal.current?.open){read(p);modal.current?.showModal()}}}
+            onContextMenu={e=>{e.preventDefault();hold(p);modal.current?.showModal()}}
+            onPointerDown={e=>{if(e.pointerType!=='mouse')press.current=window.setTimeout(()=>{hold(p);modal.current?.showModal()},550)}}
+            onPointerUp={()=>clearTimeout(press.current)} onPointerCancel={()=>clearTimeout(press.current)}>
+            <span className="media"><img loading="lazy" draggable={false} src={p.photo?photo(p):'/garden/3.jpg'} alt=""/>
+            <b>{p.draft?'Draft':p.kind==='blog'?'Blog':'Photo'}</b></span>
+            <span className="caption"><strong>{p.title||p.body||'Garden photo'}</strong>
+              <small>{p.draft?'Private':p.public?'Public':p.groups.map(id=>data.groups[id]).join(', ')||'Restricted'}</small>
+              <span className="by"><i>{p.author[0]}</i>{p.author}{p.published&&' · '+new Date(p.published).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</span></span>
+          </button>
+          {!p.draft&&actions(p)}
+        </article>)}
+      </div>
+      {!busy&&!data.posts.length&&<Empty>{tab==='link'?'Post unavailable for this profile.':tab==='home'?<>Your garden feed is ready. <button className="link" onClick={()=>load('public')}>Explore public posts</button> or <a href="#community">join a community</a>.</>:'No posts here yet.'}</Empty>}
+      <dialog className="picker" ref={modal} onClose={()=>{hold(undefined);read(undefined)}} onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
+        <div><button className="icon close" aria-label="Close" onClick={()=>modal.current?.close()}><X/></button>
+          {quick&&!quick.draft?actions(quick):renderDetail(detail||quick)}
         </div>
-        {p.public&&!p.draft&&groups.length>0 && <details><summary>Forward to group</summary>
-          {groups.map(([id,name])=><button key={id} className="link mr-4" onClick={()=>{
-            const f=new FormData();f.set('group',id);void act('forward',p,f)
-          }}>{name}</button>)}
-        </details>}
-      </article>)}
+      </dialog>
       {data.next && <button ref={more} onClick={()=>load(tab,data.next)}>Load more</button>}
     </>}
   </fieldset>
+  </>
 }

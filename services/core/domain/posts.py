@@ -111,6 +111,10 @@ def posts(request, photo_id=None):
             visible = visible.exclude(published=None)
             if tab == "saved":
                 visible = visible.filter(saves=person)
+            elif tab == "following":
+                visible = visible.filter(public=True, author_id__in=person.following.values_list("organisation_id", flat=True))
+            elif tab == "groups":
+                visible = visible.filter(Q(groups__in=groups.keys()) | Q(public=True, forwarded__in=groups.keys()))
             elif tab == "mine":
                 visible = visible.filter(author=person)
             elif tab == "group":

@@ -71,3 +71,33 @@ class FeedEvent(models.Model):
             cls.objects.create(post_id=post.pk,
                                published=None if deleted else post.published,
                                likes=0 if deleted else post.likes.count())
+
+
+class Plant(models.Model):
+    owner = models.ForeignKey(Profile, on_delete=models.CASCADE)
+    name = models.CharField(max_length=80)
+    variety = models.CharField(max_length=100, blank=True)
+    location = models.CharField(max_length=100, blank=True)
+    planted = models.DateField(null=True, blank=True)
+
+
+class Journal(models.Model):
+    assessment = models.JSONField(null=True, blank=True)
+    plant = models.ForeignKey(Plant, on_delete=models.CASCADE, related_name="entries")
+    day = models.DateField()
+    note = models.TextField(blank=True)
+    photo = models.FileField(upload_to="garden/", blank=True)
+
+    class Meta:
+        ordering = ["-day", "-pk"]
+
+
+class Reminder(models.Model):
+    plant = models.ForeignKey(Plant, on_delete=models.CASCADE, related_name="reminders")
+    task = models.CharField(max_length=120)
+    due = models.DateTimeField(db_index=True)
+    interval = models.PositiveIntegerField(default=0)
+    notified = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["due", "pk"]

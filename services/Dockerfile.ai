@@ -3,5 +3,6 @@ WORKDIR /app
 COPY requirements-ai.txt .
 RUN pip install --no-cache-dir -r requirements-ai.txt
 ARG SERVICE
+RUN if [ "$SERVICE" = plant_doctor ]; then pip install --no-cache-dir 'openai>=2.15,<3'; fi
 COPY ${SERVICE}/ .
 CMD ["uvicorn","main:app","--host","0.0.0.0"]

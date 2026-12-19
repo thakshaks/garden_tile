@@ -45,7 +45,11 @@ services:
       args: {SERVICE: core}
     environment:
       RECOMMENDATIONS_URL: http://recommendations:8000
+      EVENTS_KEY: ${EVENTS_KEY:-local-events-key}
+      MARKET_KEY: ${MARKET_KEY:-local-market-key}
+      LOCATION_KEY: ${LOCATION_KEY:-local-location-key}
       PLANT_DOCTOR_URL: http://plant-doctor:8000
+      DOCTOR_KEY: ${DOCTOR_KEY:-local-doctor-key}
     volumes: [media:/media]
 
   feed:
@@ -56,18 +60,27 @@ services:
 
   location:
     <<: *django
+    environment:
+      LOCATION_KEY: ${LOCATION_KEY:-local-location-key}
+      GEOCODER_URL: ${GEOCODER_URL:-https://nominatim.openstreetmap.org/search}
     build:
       context: ./services
-      args: {SERVICE: location}
+      args: {SERVICE: location, BASE: "python:3.12-slim-trixie"}
 
   marketplace:
     <<: *django
+    environment:
+      MARKET_KEY: ${MARKET_KEY:-local-market-key}
+      LOCATION_KEY: ${LOCATION_KEY:-local-location-key}
     build:
       context: ./services
       args: {SERVICE: marketplace}
 
   events:
     <<: *django
+    environment:
+      EVENTS_KEY: ${EVENTS_KEY:-local-events-key}
+      LOCATION_KEY: ${LOCATION_KEY:-local-location-key}
     build:
       context: ./services
       args: {SERVICE: events}
@@ -81,6 +94,10 @@ services:
 
   plant-doctor:
     <<: *api
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DOCTOR_MODEL: ${DOCTOR_MODEL:-gpt-5.4-mini}
+      DOCTOR_KEY: ${DOCTOR_KEY:-local-doctor-key}
     build:
       context: ./services
       dockerfile: Dockerfile.ai

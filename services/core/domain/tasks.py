@@ -6,6 +6,13 @@ from .models import FeedEvent
 
 
 @shared_task
+def garden_alerts():
+    from django.utils.timezone import now
+    from .models import Reminder
+    return Reminder.objects.filter(notified=False, due__lte=now()).update(notified=True)
+
+
+@shared_task
 def relay():
     # The outbox survives Redis outages. A retry can repeat an event version.
     with transaction.atomic():

@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import Community from './Community'
-import Posts from './Posts'
-
+import Shell,{Brand} from './Shell'
+import {ChevronRight} from 'lucide-react'
 type Profile = {id:number, kind:string, name:string, role:string}
 type Session = {csrf:string, email?:string, profiles:Profile[], active:number|null, staff?:string[]}
 const portals = {personal:'/login', business:'/business/login', organisation:'/organisation/login'}
@@ -25,6 +24,9 @@ export default function Account() {
       const result = await response.json()
       if (!response.ok) setMessage(result.error)
       else {
+        if(['switch','logout','create'].includes(action)) {
+          history.replaceState(null,'',location.pathname)
+        }
         setSession(result)
         setRegister(false)
       }
@@ -42,29 +44,29 @@ export default function Account() {
     }
   }
 
-  return <fieldset disabled={busy} className="account space-y-5">
-    {message && <p role="alert" className="text-red-800">{message}</p>}
-    {!session ? busy && 'Loading…' : !session.email ? <>
-      <nav className="flex flex-wrap gap-3">
-        {Object.entries(portals).map(([name,url]) =>
-          <a key={name} href={url} className={'capitalize '+(name===kind?'font-bold underline underline-offset-8':'')}>{name}</a>)}
-      </nav>
+  const alert=message&&<p className="warning" role="alert">{message}</p>
+  if(!session)return <div className="loading"><Brand/>{alert||'Loading…'}</div>
+  if(!session.email)return <main className="signin">
+    <section className="hero"><small>The Garden Tile community</small><h2>Grow with your neighbours</h2></section>
+    <section className="access"><fieldset disabled={busy}>
+      <Brand/>
+      <h1>{register?'Create '+(kind==='organisation'?'an ':'a ')+kind+' account':kind[0].toUpperCase()+kind.slice(1)+' sign-in'}</h1>
+      {alert}
       <form onSubmit={submit(register?'register':'login')}>
-        <h2>{register?'Create a '+kind+' account':'Sign in'}</h2>
-        {register && <label>Display name<input required name="name" maxLength={80}/></label>}
-        <label>Email<input required type="email" name="email" autoComplete="username"/></label>
-        <label>Password<input required type="password" name="password" autoComplete={register?'new-password':'current-password'}/></label>
-        <button>{register?'Register':'Sign in'}</button>
+        {register&&<label>Display name<input required name="name" maxLength={80} autoComplete="name"/></label>}
+        <label>Email address<input required type="email" name="email" autoComplete="username" placeholder="you@example.com"/></label>
+        <label>Password<input required type="password" name="password" placeholder="Enter your password" autoComplete={register?'new-password':'current-password'}/></label>
+        <button>{register?'Create account':'Sign in'}</button>
       </form>
-      <button className="link" onClick={()=>setRegister(!register)}>{register?'Already registered? Sign in':'Create an account'}</button>
-    </> : <>
+      <button className="row" onClick={()=>{setRegister(!register);setMessage('')}}>{register?'Already registered? Sign in':'Create account'}<ChevronRight/></button>
+      {Object.entries(portals).filter(([k])=>k!==kind).map(([k,url])=>
+        <a key={k} href={url+location.search} className="row">{k[0].toUpperCase()+k.slice(1)} sign-in<ChevronRight/></a>)}
+    </fieldset></section>
+  </main>
+  const settings=<fieldset disabled={busy} className="settings space-y-5">
+      <h1>My profile</h1>
+      {alert}
       <p>{session.email} · <button className="link" onClick={()=>call('logout',{})}>Sign out</button></p>
-      <h2>{active?.name || 'Choose a profile'}</h2>
-      {active && active.kind !== 'business' &&
-        <div key={active.id} className="space-y-6">
-          <Posts profile={active.id} personal={active.kind==='personal'} csrf={session.csrf}/>
-          <Community profile={active.id} csrf={session.csrf}/>
-        </div>}
       <h3 className="font-semibold">Your profiles</h3>
       {session.profiles.map(p=><button key={p.id} disabled={p.id===active?.id}
         className="block w-full text-left" onClick={()=>call('switch',{id:String(p.id)})}>
@@ -84,6 +86,6 @@ export default function Account() {
           <label>Display name<input name="name" required maxLength={80}/></label><button>Create profile</button>
         </form>
       </details>
-    </>}
   </fieldset>
+  return active?<Shell key={active.id} profile={active} csrf={session.csrf}>{settings}</Shell>:settings
 }
