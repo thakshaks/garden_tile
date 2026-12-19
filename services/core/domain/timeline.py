@@ -1,6 +1,8 @@
 import json
+import os
 from urllib.request import Request, urlopen
 
+from django.conf import settings
 from django.db.models import Q
 from django.http import JsonResponse, StreamingHttpResponse
 
@@ -10,7 +12,7 @@ from .views import error
 
 def rank(payload):
     req = Request("http://feed:8000/internal/rank/", data=json.dumps(payload).encode(),
-                  headers={"Content-Type": "application/json"})
+                  headers={"Content-Type": "application/json", "X-Feed-Key": os.getenv("FEED_KEY", "")})
     with urlopen(req, timeout=4) as response:
         return json.load(response)
 
@@ -46,7 +48,7 @@ async def updates(request):
 
     async def stream():
         from redis.asyncio import Redis
-        async with Redis(host="redis", db=2) as client, client.pubsub() as channel:
+        async with Redis(host="redis", password=settings.REDIS_PASSWORD, db=2, socket_timeout=30) as client, client.pubsub() as channel:
             await channel.subscribe("feed:refresh")
             yield b"retry: 4000\n\n"
             while True:

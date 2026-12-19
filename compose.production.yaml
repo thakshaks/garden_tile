@@ -1,0 +1,122 @@
+name: garden-tile-production
+
+x-core: &core
+  GARDEN_ENV: production
+  PUBLIC_HOST: ${PUBLIC_HOST:?Set PUBLIC_HOST}
+  SECRET_KEY: ${CORE_SECRET:?}
+  DB_PASSWORD: ${CORE_DB_PASSWORD:?}
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+
+services:
+  postgres:
+    networks: [database]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      CORE_DB_PASSWORD: ${CORE_DB_PASSWORD:?}
+      FEED_DB_PASSWORD: ${FEED_DB_PASSWORD:?}
+      LOCATION_DB_PASSWORD: ${LOCATION_DB_PASSWORD:?}
+      MARKETPLACE_DB_PASSWORD: ${MARKETPLACE_DB_PASSWORD:?}
+      EVENTS_DB_PASSWORD: ${EVENTS_DB_PASSWORD:?}
+    volumes:
+      - ./infra/postgres/production.sql:/docker-entrypoint-initdb.d/99-garden.sql:ro
+
+  redis:
+    networks: [cache]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        printf 'requirepass "%s"\n' "$$REDISCLI_AUTH" > /tmp/garden-redis.conf
+        chown redis:redis /tmp/garden-redis.conf
+        exec docker-entrypoint.sh redis-server /tmp/garden-redis.conf --appendonly yes
+
+  core:
+    networks: [api, database, cache, services]
+    environment:
+      <<: *core
+      FEED_KEY: ${FEED_KEY:?}
+      EVENTS_KEY: ${EVENTS_KEY:?}
+      LOCATION_KEY: ${LOCATION_KEY:?}
+      MARKET_KEY: ${MARKET_KEY:?}
+      DOCTOR_KEY: ${DOCTOR_KEY:?}
+
+  worker:
+    networks: [database, cache]
+    environment: *core
+
+  beat:
+    networks: [database, cache]
+    environment: *core
+
+  feed:
+    networks: [database, services, cache]
+    environment:
+      GARDEN_ENV: production
+      SECRET_KEY: ${FEED_SECRET:?}
+      DB_PASSWORD: ${FEED_DB_PASSWORD:?}
+      FEED_KEY: ${FEED_KEY:?}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+
+  location:
+    networks: [database, services, cache, geocoding]
+    environment:
+      GARDEN_ENV: production
+      SECRET_KEY: ${LOCATION_SECRET:?}
+      DB_PASSWORD: ${LOCATION_DB_PASSWORD:?}
+      LOCATION_KEY: ${LOCATION_KEY:?}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+
+  marketplace:
+    networks: [database, services]
+    environment:
+      GARDEN_ENV: production
+      SECRET_KEY: ${MARKETPLACE_SECRET:?}
+      DB_PASSWORD: ${MARKETPLACE_DB_PASSWORD:?}
+      MARKET_KEY: ${MARKET_KEY:?}
+      LOCATION_KEY: ${LOCATION_KEY:?}
+
+  events:
+    networks: [database, services]
+    environment:
+      GARDEN_ENV: production
+      SECRET_KEY: ${EVENTS_SECRET:?}
+      DB_PASSWORD: ${EVENTS_DB_PASSWORD:?}
+      EVENTS_KEY: ${EVENTS_KEY:?}
+      LOCATION_KEY: ${LOCATION_KEY:?}
+
+  recommendations:
+    networks: [services, weather]
+
+  plant-doctor:
+    networks: [services, vision]
+    environment:
+      DOCTOR_KEY: ${DOCTOR_KEY:?}
+
+  frontend:
+    networks: [web]
+
+  gateway:
+    networks: [edge, web, api]
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?}
+      NGINX_ENVSUBST_FILTER: ^PUBLIC_HOST$$
+    ports: !override
+      - "80:80"
+      - "443:443"
+    volumes: !override
+      - ./infra/nginx/production.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./infra/tls:/etc/nginx/tls:ro
+
+networks:
+  api: {internal: true}
+  web: {internal: true}
+  cache: {internal: true}
+  database: {internal: true}
+  services: {internal: true}
+  edge: {}
+  geocoding: {}
+  weather: {}
+  vision: {}

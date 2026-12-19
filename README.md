@@ -4,6 +4,8 @@ Garden Tile is a planned web app for gardeners who want to learn from neighbours
 
 **Project status — Local development.** Accounts, communities, posts, feeds, private gardens, nearby searches, marketplace listings and events are available.
 
+For an internet-facing installation, follow the [production setup guide](docs/Production.md). The default Compose configuration uses local development credentials and HTTP.
+
 ## Plant Doctor
 
 In a personal profile, choose **Personal Space → My Garden**, choose a plant and open **Plant Doctor**. Select a JPEG, PNG or WebP up to 5 MB and 16 megapixels. Include optional symptom notes, confirm external processing and choose whether to keep the result. The app re-encodes the photo and sends the photo, plant name and notes to OpenAI through the internal FastAPI service. Avoid identifying details. Each analysis can incur API charges.

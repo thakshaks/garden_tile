@@ -6,6 +6,7 @@ from urllib.request import Request, urlopen
 
 from django import forms
 from django.db import transaction
+from django.db.models import Count, Exists, OuterRef, Q, prefetch_related_objects
 from django.http import JsonResponse
 from django.utils.timezone import now
 from django.views.decorators.http import require_POST
@@ -52,15 +53,14 @@ def visible(event, actor):
 
 def describe(event, actor):
     own = event.host == actor["id"]
-    guests = list(event.guests.all())
+    names = [guest.name for guest in event.guests.all()] if own else []
     shared = event.forwarded if event.public else event.groups
     return dict(id=event.pk, title=event.title, category=event.category, theme=event.theme,
                 organiser=event.organiser, venue=event.venue, details=event.details,
                 public=event.public, start=event.start, end=event.end,
                 lat=event.lat, lon=event.lon, own=own,
                 groups=[g for g in shared if g in actor["members"]],
-                attending=any(g.person == actor["id"] for g in guests),
-                count=len(guests), guests=[g.name for g in guests] if own else [])
+                attending=event.attending, count=event.guest_count, guests=names)
 
 
 def fail(msg, status=400):
@@ -78,8 +78,17 @@ def calendar(request):
     if actor["kind"] not in ("personal", "organisation"):
         return fail("Profile unavailable.", 403)
     if action == "read":
-        rows = Event.objects.filter(end__gt=now()).order_by("start", "pk").prefetch_related("guests")
-        return JsonResponse({"events": [describe(e, actor) for e in rows if visible(e, actor)]})
+        hosts = {person}
+        for group in actor["members"].values():
+            hosts.update(group)
+        rows = Event.objects.filter(Q(public=True) | Q(host__in=hosts), end__gt=now()).annotate(
+            guest_count=Count("guests"),
+            attending=Exists(Registration.objects.filter(event_id=OuterRef("pk"), person=person)),
+        ).order_by("start", "pk")
+        events = [e for e in rows if visible(e, actor)]
+        # Only hosts need the participant names. Other viewers get counts and their own RSVP.
+        prefetch_related_objects([e for e in events if e.host == person], "guests")
+        return JsonResponse({"events": [describe(e, actor) for e in events]})
     fields = actor["fields"]
     if action == "create":
         event = Event(host=person, public=not personal)

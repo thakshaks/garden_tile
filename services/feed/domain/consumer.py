@@ -2,6 +2,7 @@ import asyncio
 import logging
 
 from asgiref.sync import sync_to_async
+from django.conf import settings
 from django.db import close_old_connections, transaction
 from redis.asyncio import Redis
 
@@ -20,7 +21,9 @@ async def consume():
     # One reader per Feed container. Only checkpoint committed projections.
     while True:
         try:
-            async with Redis(host="redis", db=2, decode_responses=True) as client:
+            # Allow the five-second blocking read to finish before the socket expires.
+            async with Redis(host="redis", password=settings.REDIS_PASSWORD, db=2,
+                             socket_timeout=20, decode_responses=True) as client:
                 cursor = await client.get("feed:checkpoint") or "0-0"
                 while True:
                     streams = await client.xread({"feed:events": cursor}, count=200, block=5000)

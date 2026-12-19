@@ -7,6 +7,7 @@ from urllib.request import Request, urlopen
 
 from django import forms
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 
@@ -52,11 +53,17 @@ def visible(item, actor):
 
 
 def catalogue(actor):
-    stores = {s["seller"]: s for s in Store.objects.values()
-              if s["active"] or s["seller"] == actor["id"]}
-    photos = set(Listing.objects.exclude(photo=b'').values_list('pk', flat=True))
+    stores = {s["seller"]: s for s in Store.objects.filter(
+        Q(active=True) | Q(seller=actor["id"])).values()}
+    # Restrict candidates first. The exact group check below still applies.
+    sellers = {actor["id"]}
+    for group in actor["members"].values():
+        sellers.update(group)
+    listings = Listing.objects.filter(
+        Q(produce=False, seller__in=stores.keys()) | Q(produce=True, seller__in=sellers)
+    ).defer("photo").annotate(has_photo=~Q(photo=b"")).order_by("-updated")
     items = []
-    for item in Listing.objects.order_by("-updated").defer("photo"):
+    for item in listings:
         own = item.seller == actor["id"]
         if item.produce:
             if not visible(item, actor):
@@ -68,7 +75,7 @@ def catalogue(actor):
                           seller=None if item.produce else item.seller,
                           sellerName=item.seller_name if item.produce else stores[item.seller]["name"],
                           contact=item.contact if item.produce else stores[item.seller]["contact"],
-                          photo=item.pk in photos,
+                          photo=item.has_photo,
                           groups=[g for g in item.groups if g in actor["members"]]))
     return JsonResponse({"stores": list(stores.values()), "items": items})
 

@@ -59,7 +59,7 @@ def market(request, photo_id=None):
     if action == "read":
         result["groups"] = groups
         nearby = {}
-        if profile.kind == "personal":
+        if profile.kind == "personal" and result["stores"]:
             try:
                 area = discover({"action": "read", "profile": profile.pk})
                 nearby = {place["source"]: place["km"] for place in area.get("places", [])}

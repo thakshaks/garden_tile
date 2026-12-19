@@ -5,6 +5,7 @@ import secrets
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from django.conf import settings
 from django.contrib.gis.db.models.functions import Distance
 from django.contrib.gis.geos import Point
 from django.contrib.gis.measure import D
@@ -30,7 +31,7 @@ def search(query):
         raise ValueError
     url = os.environ["GEOCODER_URL"]
     key = hashlib.sha256((url + query.casefold()).encode()).hexdigest()
-    with Redis(host="redis", db=3, socket_timeout=2, socket_connect_timeout=2) as cache:
+    with Redis(host="redis", password=settings.REDIS_PASSWORD, db=3, socket_timeout=2, socket_connect_timeout=2) as cache:
         cached = cache.get(key)
         if cached:
             return JsonResponse(json.loads(cached))

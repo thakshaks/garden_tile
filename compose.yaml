@@ -1,6 +1,7 @@
 name: garden-tile
 
 x-api: &api
+  restart: unless-stopped
   healthcheck:
     test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/')"]
     interval: 10s
@@ -17,6 +18,7 @@ x-django: &django
 
 services:
   postgres:
+    restart: unless-stopped
     image: postgis/postgis:16-3.4
     environment:
       POSTGRES_DB: garden
@@ -30,6 +32,7 @@ services:
       retries: 20
 
   redis:
+    restart: unless-stopped
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
     volumes: [cache:/data]
@@ -104,6 +107,7 @@ services:
       args: {SERVICE: plant_doctor}
 
   worker:
+    restart: unless-stopped
     build: {context: ./services, args: {SERVICE: core}}
     depends_on:
       core: {condition: service_healthy}
@@ -111,15 +115,18 @@ services:
     volumes: [media:/media]
 
   beat:
+    restart: unless-stopped
     build: {context: ./services, args: {SERVICE: core}}
     depends_on:
       core: {condition: service_healthy}
     command: ["celery", "-A", "config.celery:app", "beat", "-l", "INFO"]
 
   frontend:
+    restart: unless-stopped
     build: ./frontend
 
   gateway:
+    restart: unless-stopped
     image: nginx:alpine
     ports: ["127.0.0.1:${GARDEN_PORT:-8080}:80"]
     volumes:

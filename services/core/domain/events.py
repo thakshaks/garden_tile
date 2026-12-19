@@ -46,7 +46,7 @@ def events(request):
     if "events" in result:
         result["groups"] = groups
         distances = {}
-        if profile.kind == "personal":
+        if profile.kind == "personal" and any(e["lat"] is not None for e in result["events"]):
             try:
                 places = discover({"action": "read", "profile": profile.pk}).get("places", [])
                 distances = {p["source"]: p["km"] for p in places if p["kind"] == "event"}

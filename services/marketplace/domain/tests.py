@@ -22,6 +22,16 @@ class MarketTests(TestCase):
         self.shop = dict(name="Green", kind="nursery", address="123", contact="shop@example.invalid",
                          lat="12", lon="77", active="on")
 
+    def test_catalogue_flags_photos_and_checks_exact_group(self):
+        members = {"7": [1, 2], "8": [1, 2]}
+        for group, image in [("7", "YWJj"), ("8", "")]:
+            self.send("create", members=members, groups=[group], image=image, **self.product)
+        Listing.objects.create(seller=1, produce=True, groups=["7"], name="Mint",
+                               unit="pot", price=10)
+        rows = self.send("read", actor=2, members={"7": [1, 2]}).json()["items"]
+        self.assertCountEqual([(r["name"], r["photo"]) for r in rows],
+                              [("Tomato", True), ("Mint", False)])
+
     def test_produce_membership(self):
         self.assertEqual(self.send("create", **self.product).status_code, 403)
         both = {"7": [1, 2]}

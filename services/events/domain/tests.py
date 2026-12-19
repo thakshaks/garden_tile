@@ -35,6 +35,20 @@ class EventTests(TestCase):
         self.send("cancel")
         remote.assert_not_called()
 
+    def test_roster_for_host_only(self):
+        self.send("create")
+        self.send("join", 2)
+        for i in range(3, 23):
+            Event.objects.get().guests.create(person=i, name=f"Guest {i}")
+        guest = self.send(person=2).json()["events"][0]
+        self.assertEqual(guest["count"], 21)
+        self.assertTrue(guest["attending"])
+        self.assertEqual(guest["guests"], [])
+        host = self.send().json()["events"][0]
+        self.assertFalse(host["attending"])
+        self.assertEqual(len(host["guests"]), 21)
+        self.assertIn("Guest 2", host["guests"])
+
     def test_registration(self):
         self.send("create")
         for _ in range(2):
