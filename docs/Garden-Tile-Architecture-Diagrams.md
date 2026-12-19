@@ -20,7 +20,7 @@ flowchart TB
  T --> I[FastAPI • S07–08]
 ```
 
-## Figure 3 — Recommended architecture
+## Figure 3 — Option C (alternative)
 
 ```mermaid
 flowchart TB
@@ -43,20 +43,22 @@ flowchart TB
 ```mermaid
 sequenceDiagram
  participant A as Author
- participant D as Django
- participant P as PostgreSQL
- participant R as Redis / Channels
+ participant C as Core
+ participant R as Redis Streams
+ participant F as Feed
  participant M as Member
- A->>D: Publish to group
- D->>P: Check membership and save
- P-->>D: Commit successful
- D-->>A: Post saved
- D->>R: Signal feed change
- R-->>M: Refresh if connected
- M->>D: Fetch feed or reconnect
- D->>P: Check access and query posts
- P-->>D: Permitted results
- D-->>M: Updated feed
+ A->>C: Publish to group
+ C->>C: Verify membership
+ C->>C: Save post and outbox together
+ C-->>A: Saved
+ C->>R: Relay post ID and version
+ R->>F: Deliver event
+ F->>F: Update ranking once
+ F-->>M: Live refresh hint
+ M->>F: Fetch feed or reconnect
+ F->>C: Check IDs for this member
+ C-->>F: Currently visible posts
+ F-->>M: Ranked results
 ```
 
 ## Figure 5 — Location choices
@@ -67,4 +69,18 @@ flowchart LR
  B & C --> E[PostGIS proximity query]
  E --> F[Nearby ads] & G[Local growing trends]
  D --> H[General plant ideas]
+```
+
+## Figure 6 — Final service boundaries
+
+```mermaid
+flowchart TB
+ UI[React web app] --> NG[Nginx gateway]
+ NG --> F[Feed] & M[Marketplace] & C[Core] & E[Events] & L[Location]
+ F & M & E -->|Access checks| C
+ M -->|Nearby shops| L
+ C -->|Local trends| L
+ C --> A[Recommendations] & B[Plant Doctor]
+ classDef ai fill:#fdefd1,stroke:#bc822d
+ class A,B ai
 ```

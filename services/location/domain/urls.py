@@ -1,0 +1,3 @@
+"""location API routes."""
+
+urlpatterns = []
