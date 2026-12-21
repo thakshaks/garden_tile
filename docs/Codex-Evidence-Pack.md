@@ -88,11 +88,28 @@ GitHub Actions verified commit 34ce60b. Service tests, browser journeys with sim
 
 **Evidence**  `34ce60b` · [garden-tile.yml](../.github/workflows/garden-tile.yml) · [ci-services.sh](../infra/ci-services.sh) · [ci-browser.sh](../infra/ci-browser.sh) · [CI-CD.md](CI-CD.md)
 
-### Model record and submission gaps
+## Codex model attribution
 
-Codex assisted across stages 01–08. The available prompts and commits do not identify the exact development model for each session. Attach original session records showing model names and matching tasks before submission. The quoted prompts are excerpts from the developer’s conversation.
+All eight quoted requests used the same Codex model, gpt-6.3-astra, with reasoning effort set to low. The table follows the stage numbers in this pack. Dates reflect when each request was made, so their order differs from the stage sequence.
 
-Plant Doctor defaults to gpt-5.4-mini in .env.example. This is an application setting. The recommendation engine uses local scoring rules. Neither identifies the Codex model used to write the code.
+| Stage | Request time (UTC) | Codex model | Effort |
+| --- | --- | --- | --- |
+| 01  Understand | 2026-12-17 17:16:04 | gpt-6.3-astra | low |
+| 02  Plan | 2026-12-14 13:58:46 | gpt-6.3-astra | low |
+| 03  Design | 2026-12-17 19:44:19 | gpt-6.3-astra | low |
+| 04  Build | 2026-12-18 18:08:40 | gpt-6.3-astra | low |
+| 05  Test | 2026-12-19 17:23:03 | gpt-6.3-astra | low |
+| 06  Deploy | 2026-12-18 17:37:03 | gpt-6.3-astra | low |
+| 07  Monitor | 2026-12-20 05:37:30 | gpt-6.3-astra | low |
+| 08  Automate | 2026-12-20 05:57:06 | gpt-6.3-astra | low |
+
+### How to verify the record
+
+Each prompt excerpt was matched to its original user message in the local Garden Tile Codex session history. The time comes from that message in UTC. The model and effort come from the corresponding turn_context record. The table covers the eight cited requests. Raw transcripts and private session identifiers are excluded.
+
+### Application models
+
+Plant Doctor uses gpt-5.4-mini as its configured default for optional photo analysis. The browser tests simulated the provider. Plant suggestions use local scoring rules. These application features are separate from the Codex development record.
 
 [Public repository](https://github.com/thakshaks/garden_tile) · [Successful CI run](https://github.com/thakshaks/garden_tile/actions/runs/50854477872)
 

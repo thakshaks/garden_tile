@@ -5,7 +5,7 @@
 | Challenge deliverable | Review |
 | --- | --- |
 | Public repository with history and agent instructions | [Repository](https://github.com/thakshaks/garden_tile) is public. [Six commits through the release](https://github.com/thakshaks/garden_tile/commits/v1.0.0/) include [AGENTS.md](../AGENTS.md). Several activities share a commit. |
-| Codex evidence across eight stages and models used | [Evidence pack](Codex-Evidence-Pack.md) contains eight stages, prompt excerpts and supporting files. Exact development model names are missing. Verify the six intermediate labels against the workshop rubric. |
+| Codex evidence across eight stages and models used | [Evidence pack](Codex-Evidence-Pack.md) contains eight stages, prompt excerpts and supporting files. All eight prompt excerpts were matched to Codex model `gpt-6.3-astra` with low reasoning effort and UTC timestamps. Verify the six intermediate labels against the workshop rubric. |
 | Live URL or runnable release | [v1.0.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.0.0) passed a fresh installation from the public source archive. It needs Docker Compose and an internet connection for the first build. |
 
 ## Reproduction record
@@ -39,4 +39,4 @@ Fresh accounts start with little local content. Prepare synthetic accounts and s
 
 ## Submission action
 
-Attach original session records identifying the Codex models used for the corresponding tasks. Keep the application’s Plant Doctor model separate from those development records. Submit the release page alongside the repository so judges can find the named archive and installation guide.
+Submit the release page alongside the repository so judges can find the named archive and installation guide.
