@@ -1,5 +1,42 @@
 # Garden Tile
 
+See [GitHub Actions and deployment](docs/CI-CD.md) for the automated checks,
+downloadable release and manual production deployment.
+
+## Developer monitoring
+
+With Docker Desktop and the original Compose project running, double-click
+[Start-Dashboard.cmd](monitoring/Start-Dashboard.cmd) on Windows or run
+`python monitoring/dashboard.py --open` from this directory with Python 3.10+.
+Keep the terminal open. Stop the monitor with Ctrl+C. Without `--open`, the
+terminal prints a private link. Treat that link as a password. Restart the
+monitor to rotate it. The Lock button clears the current tab's key.
+
+The monitor listens only on 127.0.0.1 port 8091 (override with
+`GARDEN_MONITOR_PORT`). Run it as a trusted developer with Docker access.
+Do not publish this port or forward it through the application gateway.
+It reads Compose status, resource samples, log summaries and
+[aggregate SQL](monitoring/overview.sql) in a read-only transaction using
+the local PostgreSQL administrator. It does not mount the Docker socket
+in the application. Keep this tool on the local development machine.
+
+- Each sample takes several seconds. The last 60 samples live in memory.
+  The monitor waits one minute between collections. Alerts appear in the
+  dashboard for unavailable services, server errors, AI failures, CPU at
+  90% of one logical core or memory or project-drive usage at 85%.
+- Profiles and accounts are counted separately. Recent sign-ins count
+  accounts whose last login was within 24 hours, including test accounts.
+  The database probe duration includes Docker and psql startup time.
+- Gateway and Plant Doctor counts use the most recent 5,000 log lines
+  per service in 15 minutes. Counts can reset on container replacement.
+  Token totals require the updated Plant Doctor image. Set
+  `INPUT_USD_PER_M` and `OUTPUT_USD_PER_M` in the monitor's environment
+  to your model's per-million-token prices for an approximate USD cost.
+  Discounts and charges without reported token totals are excluded.
+- Run `python -m unittest discover -s tests -p test_dashboard.py` for
+  offline checks. With Playwright, Node, Edge and the stack running, use
+  `node tests/dashboard-e2e.cjs` for the desktop and mobile browser checks.
+
 Garden Tile is a planned web app for gardeners who want to learn from neighbours, care for their plants and share what they grow.
 
 **Project status — Local development.** Accounts, communities, posts, feeds, private gardens, nearby searches, marketplace listings and events are available.

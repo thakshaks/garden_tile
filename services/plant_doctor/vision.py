@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import secrets
 from typing import Literal
@@ -60,6 +61,12 @@ def analyse(client, photo):
             {"type": "input_text", "text": json.dumps({"plant": photo.plant, "symptoms": photo.symptoms})},
             {"type": "input_image", "image_url": "data:image/jpeg;base64," + photo.image, "detail": "high"}
         ]}])
+    usage = response.usage
+    if usage:
+        # Numeric totals only. Never log photos, prompts or assessments.
+        logging.getLogger("uvicorn.error").info(
+            "garden_tokens input=%d output=%d", usage.input_tokens, usage.output_tokens
+        )
     report = response.output_parsed
     if response.status != "completed" or not report or not (report.observations or report.questions):
         raise HTTPException(502, "No usable assessment")

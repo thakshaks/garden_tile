@@ -1,0 +1,111 @@
+name: Garden Tile CI and deployment
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy the tested main revision to production
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      COMPOSE_PROJECT_NAME: gt-ci
+      OPENAI_API_KEY: ""
+      E2E_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Validate sources and both Compose configurations
+        run: |
+          python -m compileall -q services tests monitoring infra
+          python -m unittest discover -s tests -p test_dashboard.py
+          for file in tests/*.cjs; do node --check "$file"; done
+          for file in infra/*.sh tests/deploy.sh; do bash -n "$file"; done
+          bash tests/deploy.sh
+          docker compose config --quiet
+          python infra/create_production_env.py ci.example.org
+          docker compose --env-file .env.production -f compose.yaml -f compose.production.yaml config --quiet
+          rm .env.production
+      - name: Build all images including TypeScript and Vite
+        run: docker compose build
+      - name: Start disposable integration stack
+        run: docker compose up --no-build --wait --wait-timeout 240
+      - name: Backend suites and PostGIS
+        run: bash infra/ci-services.sh
+      - name: Install browser tooling
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Browser journeys and offline vision fixture
+        run: bash infra/ci-browser.sh
+      - name: Verify automatic service recovery
+        run: python tests/recovery.py
+      - name: Package tracked source for a runnable release
+        if: github.event_name != 'pull_request'
+        run: |
+          git archive --format=tar.gz -o garden-tile.tar.gz HEAD
+          sha256sum garden-tile.tar.gz > garden-tile.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: garden-tile-${{ github.sha }}
+          path: |
+            garden-tile.tar.gz
+            garden-tile.sha256
+          if-no-files-found: error
+          retention-days: 14
+      - name: Show service status and clean up
+        if: always()
+        run: |
+          docker compose ps -a
+          docker compose down --volumes --remove-orphans
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    environment: production
+    concurrency:
+      group: garden-tile-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Deliver tested revision and check HTTPS
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          LOGIN: ${{ secrets.DEPLOY_USER }}
+          PRIVATE_KEY: ${{ secrets.DEPLOY_KEY }}
+          HOST_KEYS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$LOGIN" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          : "${PRIVATE_KEY:?Missing deploy key}" "${HOST_KEYS:?Missing SSH host keys}"
+          umask 077
+          printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/key"
+          printf '%s\n' "$HOST_KEYS" > "$RUNNER_TEMP/known_hosts"
+          trap 'rm -f "$RUNNER_TEMP/key" "$RUNNER_TEMP/known_hosts"' EXIT
+          remote=(ssh -i "$RUNNER_TEMP/key" -o BatchMode=yes -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" "$LOGIN@$HOST")
+          release="$GITHUB_SHA-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git archive HEAD | "${remote[@]}" "mkdir -p ~/garden-tile/releases && mkdir ~/garden-tile/releases/$release && tar -xf - -C ~/garden-tile/releases/$release"
+          "${remote[@]}" "cd ~/garden-tile/releases/$release && bash infra/deploy.sh"
