@@ -2,7 +2,7 @@
 
 A gardener wants to learn what grows nearby, keep a private photo journal and offer surplus produce to neighbours. Garden Tile lets the gardener choose who sees each contribution.
 
-This solo project record pairs excerpts from the developer’s requests with repository evidence through commit cbf1740. The brief names Understand and Automate. The six intervening labels are a project mapping pending confirmation against the workshop rubric.
+This solo project record pairs excerpts from the developer’s requests with repository evidence through commit 34ce60b. The brief names Understand and Automate. The six intervening labels are a project mapping pending confirmation against the workshop rubric.
 
 ### 01   Understand the problem
 
@@ -84,9 +84,9 @@ A separate five-session comparison recorded 54 successful requests per version. 
 
 > **Prompt excerpt**  “Ok go ahead with CI/CD automation using GitHub Actions in the original project.”
 
-GitHub Actions verified commit cbf1740. Service tests, browser journeys with simulated vision and recovery checks passed. The run uploaded a source archive and checksum. Production deployment requires a separate manual request on main.
+GitHub Actions verified commit 34ce60b. Service tests, browser journeys with simulated vision and recovery checks passed. The run uploaded a source archive and checksum. Production deployment requires a separate manual request on main.
 
-**Evidence**  `cbf1740` · [garden-tile.yml](../.github/workflows/garden-tile.yml) · [ci-services.sh](../infra/ci-services.sh) · [ci-browser.sh](../infra/ci-browser.sh) · [CI-CD.md](CI-CD.md)
+**Evidence**  `34ce60b` · [garden-tile.yml](../.github/workflows/garden-tile.yml) · [ci-services.sh](../infra/ci-services.sh) · [ci-browser.sh](../infra/ci-browser.sh) · [CI-CD.md](CI-CD.md)
 
 ### Model record and submission gaps
 
@@ -94,6 +94,6 @@ Codex assisted across stages 01–08. The available prompts and commits do not i
 
 Plant Doctor defaults to gpt-5.4-mini in .env.example. This is an application setting. The recommendation engine uses local scoring rules. Neither identifies the Codex model used to write the code.
 
-[Public repository](https://github.com/thakshaks/garden_tile) · [Successful CI run](https://github.com/thakshaks/garden_tile/actions/runs/50821603612)
+[Public repository](https://github.com/thakshaks/garden_tile) · [Successful CI run](https://github.com/thakshaks/garden_tile/actions/runs/50854477872)
 
-The CI artifact expires after 14 days. Provide a durable release or live URL for judging.
+[Download Garden Tile v1.0.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.0.0)

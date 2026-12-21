@@ -4,9 +4,27 @@ Garden Tile helps gardeners choose plants for their area, track growth and share
 
 [![CI](https://github.com/thakshaks/garden_tile/actions/workflows/garden-tile.yml/badge.svg?branch=main)](https://github.com/thakshaks/garden_tile/actions/workflows/garden-tile.yml)
 
-[Codex Evidence Pack](docs/Codex-Evidence-Pack.md) · [Word version](docs/Codex-Evidence-Pack.docx) · [Developer guide](docs/Garden-Tile-Developer-Guide.docx) · [Agent instructions](AGENTS.md) · [Test report](docs/Test-Report.md) · [GitHub Actions](docs/CI-CD.md)
+[Download v1.1.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.1.0) · [Codex Evidence Pack](docs/Codex-Evidence-Pack.md) · [Word version](docs/Codex-Evidence-Pack.docx) · [Developer guide](docs/Garden-Tile-Developer-Guide.docx) · [Agent instructions](AGENTS.md) · [Test report](docs/Test-Report.md) · [GitHub Actions](docs/CI-CD.md)
 
 The default stack uses HTTP and development credentials. Follow the [production guide](docs/Production.md) before exposing it to the internet.
+
+## Explore a populated demo
+
+From the extracted v1.1.0 archive or a checkout containing `demo.py`, start Docker Desktop in Linux container mode and run `python demo.py` with Python 3.10+ and Docker Compose v2. Wait for the sign-in instructions. The first run builds missing images, creates an isolated project called `garden-tile-demo` and loads fictional Pune data. The original v1.0.0 archive predates this feature.
+
+Use **Balcony!2026** for these local demo accounts. Keep this sandbox on your machine and use only fictional data. Live Plant Doctor calls are disabled.
+
+| Sign-in | Email | Try this |
+| --- | --- | --- |
+| [Gardener](http://127.0.0.1:8081/login) | demo@example.com | Open Cherry tomato in My Garden, compare group posts, browse the nearby nurseries and join a workshop. |
+| [Nursery](http://127.0.0.1:8081/business/login) | nursery@example.com | View the three Fern Lane products and change availability. |
+| [Organiser](http://127.0.0.1:8081/organisation/login) | events@example.com | Open the herb workshop to see the guest list and event poster. |
+
+Sign out between accounts. Use a separate browser profile if you already use Garden Tile on the same hostname because cookies can span ports. The demo uses port 8081 and its own database, cache and photos. It requires enough Docker memory for a separate stack.
+
+Run `python demo.py stop` to stop the demo while keeping changes. Run `python demo.py` again to resume. An existing populated demo is left alone. If setup was interrupted or you want fresh dates, first confirm the demo contains nothing to keep. **This deletes all data in the demo project** including edits. Run `docker compose -p garden-tile-demo -f compose.yaml down --volumes`, then `python demo.py`.
+
+With Playwright and Edge installed, run `node tests/demo-e2e.cjs` against a freshly populated demo to verify both layouts and the three sign-ins.
 
 ## Run locally
 
