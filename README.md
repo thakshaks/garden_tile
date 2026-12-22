@@ -4,13 +4,25 @@ Garden Tile helps gardeners choose plants for their area, track growth and share
 
 [![CI](https://github.com/thakshaks/garden_tile/actions/workflows/garden-tile.yml/badge.svg?branch=main)](https://github.com/thakshaks/garden_tile/actions/workflows/garden-tile.yml)
 
-[Download v1.1.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.1.0) · [Codex Evidence Pack](docs/Codex-Evidence-Pack.md) · [Word version](docs/Codex-Evidence-Pack.docx) · [Developer guide](docs/Garden-Tile-Developer-Guide.docx) · [Agent instructions](AGENTS.md) · [Test report](docs/Test-Report.md) · [GitHub Actions](docs/CI-CD.md)
+[Download v1.1.1](https://github.com/thakshaks/garden_tile/releases/tag/v1.1.1) · [Try the demo](#explore-a-populated-demo) · [Run locally](#run-locally) · [Developer documentation](#developer-documentation) · [Codex Evidence Pack](docs/Codex-Evidence-Pack.md)
+
+**Version 1.1.1** updates the [evidence pack](docs/Codex-Evidence-Pack.docx) with model attribution for all eight lifecycle prompts and revises the [submission review](docs/Submission-Review.md). The application and populated demo are unchanged from v1.1.0. [View the passing CI run](https://github.com/thakshaks/garden_tile/actions/runs/50863828963).
 
 The default stack uses HTTP and development credentials. Follow the [production guide](docs/Production.md) before exposing it to the internet.
 
 ## Explore a populated demo
 
-From the extracted v1.1.0 archive or a checkout containing `demo.py`, start Docker Desktop in Linux container mode and run `python demo.py` with Python 3.10+ and Docker Compose v2. Wait for the sign-in instructions. The first run builds missing images, creates an isolated project called `garden-tile-demo` and loads fictional Pune data. The original v1.0.0 archive predates this feature.
+Start Docker with Linux containers, Docker Compose v2 and Python 3.10+ installed. The first build needs internet access and a free port 8081. No API key is required.
+
+Download [garden-tile-1.1.1.tar.gz](https://github.com/thakshaks/garden_tile/releases/download/v1.1.1/garden-tile-1.1.1.tar.gz) and follow the [installation and checksum instructions](https://github.com/thakshaks/garden_tile/releases/download/v1.1.1/INSTALL.md). From the download folder, run the commands below. If you already have a checkout, run just the last command from the repository root.
+
+```sh
+tar -xzf garden-tile-1.1.1.tar.gz
+cd garden-tile-1.1.1
+python demo.py
+```
+
+Wait for the sign-in instructions, then open the [gardener demo](http://127.0.0.1:8081/login). The first run creates an isolated project called `garden-tile-demo` with three communities, eight posts, nine journal entries, eleven listings and four upcoming events in a fictional Pune neighbourhood.
 
 Use **Balcony!2026** for these local demo accounts. Keep this sandbox on your machine and use only fictional data. Live Plant Doctor calls are disabled.
 
@@ -28,7 +40,7 @@ With Playwright and Edge installed, run `node tests/demo-e2e.cjs` against a fres
 
 ## Run locally
 
-Start Docker Desktop in Linux container mode. From the repository root run
+Choose this setup to start with your own accounts and data on port 8080. It runs independently of the populated demo. Start Docker Desktop in Linux container mode and run these commands from the repository root.
 
 ```sh
 docker compose config --quiet
@@ -61,6 +73,18 @@ Imagine finding out that neighbours grow basil, checking a nearby nursery for se
 
 ![How gardeners connect with groups, local sellers and public Community Accounts](docs/Garden-Tile-Connections.png)
 
+## Developer documentation
+
+The handbook and source listings describe [revision 4bb882e](https://github.com/thakshaks/garden_tile/commit/4bb882e4b9f267958d8e1400ac9134dc6bd6764a). They were prepared after the v1.1.1 archive was published and are available in this working tree.
+
+| Resource | When to use it |
+| --- | --- |
+| [Developer setup guide](docs/Garden-Tile-Developer-Guide.docx) · [Agent instructions](AGENTS.md) | Set up the project and choose checks for a change. |
+| [Developer handbook](docs/Garden-Tile-Developer-Handbook.md) · [Word](docs/Garden-Tile-Developer-Handbook.docx) · [PDF](docs/Garden-Tile-Developer-Handbook.pdf) | Trace requests through React, Django, FastAPI, PostgreSQL and Redis with 11 sequence diagrams. |
+| [Source index](docs/Developer-Source-Index.md) | Jump to route handlers, imports, Redis operations and dependency versions. |
+| [Source code in Word](docs/Garden-Tile-Source-Code.docx) · [PDF](docs/Garden-Tile-Source-Code.pdf) | Browse 133 files by chapter, including both Compose configurations and all three Dockerfiles. |
+| [Test report](docs/Test-Report.md) · [GitHub Actions](docs/CI-CD.md) | Review recorded results, automated checks, release packaging and deployment. |
+
 ## Explore the design
 
 | Resource | What it covers |
@@ -72,7 +96,7 @@ Imagine finding out that neighbours grow basil, checking a nearby nursery for se
 
 ## Final architecture
 
-React and TypeScript provide one responsive interface. Nginx routes requests to five Django services. Core handles identity, profiles, groups, posts, gardens and notifications. Feed, Location, Marketplace and Events run separately. Only Core calls the two FastAPI services, Recommendations and Plant Doctor.
+React and TypeScript provide one responsive interface. Nginx serves the frontend and forwards browser API requests to Django Core. Core handles identity, profiles, groups, posts, gardens and notifications. It calls the separate Feed, Location, Marketplace and Events services. Marketplace and Events also send map updates to Location. Only Core calls the two FastAPI services, Recommendations and Plant Doctor.
 
 Personal, business and organisation sign-in routes share one identity system. Core checks access whenever someone switches profiles. Each service enforces permissions for the active profile.
 
