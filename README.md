@@ -89,6 +89,7 @@ The handbook and source listings describe [revision 4bb882e](https://github.com/
 
 | Resource | What it covers |
 | --- | --- |
+| [Competitor analysis (Word)](docs/Garden-Tile-Competitor-Analysis.docx) | Compares Garden Tile with seven gardening apps across 13 features and prioritises 12 improvements. |
 | [Requirements](docs/Garden-Tile-Requirements.md) · [Word version](docs/Garden-Tile-Requirements.docx) | 23 requirements, 12 services, roles, permissions, traceability and UML use cases |
 | [Screen designs](docs/Garden-Tile-Wireframes.docx) · [Download screen images](docs/Garden-Tile-Screens.zip) | 38 desktop and smartphone screen pairs, including mobile menus and a sample event poster |
 | [Architecture decision](docs/Garden-Tile-Architecture.docx) | Final service boundaries, account permissions and three alternatives |
