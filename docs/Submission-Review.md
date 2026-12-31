@@ -1,14 +1,34 @@
-# Garden Tile v1.0.0 submission review
+# Garden Tile submission review
+
+**Submission route** · [Public repository](https://github.com/thakshaks/garden_tile) · [Runnable release v1.2.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.2.0) · [Current evidence pack](Codex-Evidence-Pack.md)
 
 ## What a judge can verify
 
-| Challenge deliverable | Review |
+| Requirement | Evidence and scope |
 | --- | --- |
-| Public repository with history and agent instructions | [Repository](https://github.com/thakshaks/garden_tile) is public. [Six commits through the release](https://github.com/thakshaks/garden_tile/commits/v1.0.0/) include [AGENTS.md](../AGENTS.md). Several activities share a commit. |
-| Codex evidence across eight stages and models used | [Evidence pack](Codex-Evidence-Pack.md) contains eight stages, prompt excerpts and supporting files. All eight prompt excerpts were matched to Codex model `gpt-6.3-astra` with low reasoning effort and UTC timestamps. Verify the six intermediate labels against the workshop rubric. |
-| Live URL or runnable release | [v1.0.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.0.0) passed a fresh installation from the public source archive. It needs Docker Compose and an internet connection for the first build. |
+| Solo project and timing | The developer describes a solo build. The earliest cited planning prompt is 14 December 2026 UTC. The [first commit](https://github.com/thakshaks/garden_tile/commit/8e5f970) is dated 18 December. The workshop date is needed to confirm eligibility. |
+| Source and development history | [Commit history](https://github.com/thakshaks/garden_tile/commits/main/), [agent instructions](../AGENTS.md), [service tests](../services/core/domain/test_community.py) and [browser tests](../tests/). |
+| Eight stages and Codex capabilities | The [evidence pack](Codex-Evidence-Pack.md) maps each stage to work and artifacts. A separate table identifies the model for each verified prompt. |
+| Runnable submission | [Installation guide](https://github.com/thakshaks/garden_tile/releases/download/v1.2.0/INSTALL.md) and [demo instructions](../README.md#explore-a-populated-demo). The app runs locally using Docker and Python. |
+| Public safety | The demo uses fictional accounts. Keep the demo on loopback. The [production guide](Production.md) covers separate secrets and TLS. |
 
-## Reproduction record
+## Release verification
+
+The [v1.2.0 workflow](https://github.com/thakshaks/garden_tile/actions/workflows/garden-tile.yml) checks a fresh install and an upgrade from the original v1.1.1 seed on isolated runners. Each path seeds twice and checks 14 profiles, 20 posts and five account journeys. The upgrade test also checks that a saved edit survives. See the release notes for the run tied to the shipped commit.
+
+### Previous release
+
+The public v1.1.1 source archive matched the published SHA-256 checksum and contained AGENTS.md, demo.py and tests/demo-e2e.cjs. [CI passed](https://github.com/thakshaks/garden_tile/actions/runs/50863828963) on [4bb882e](https://github.com/thakshaks/garden_tile/commit/4bb882e). The updated evidence pack is separate from those release assets.
+
+For a short walkthrough, run `python demo.py` from the extracted release. Use the [three demo sign-ins](../README.md#explore-a-populated-demo). Open Cherry tomato as the gardener, inspect Fern Lane stock as the nursery and open the workshop guest list as the organiser. Sign out between roles. Stop with `python demo.py stop`.
+
+## Publication checks
+
+A local history scan found no tracked .env, PEM, .key, SQLite or media paths and no matches for the selected private-key, OpenAI and GitHub token patterns. Four offline dashboard tests passed. These checks cannot establish ownership of code or images, or rule out confidential information in documents. Review provenance and the workshop date before submitting.
+
+## Historical fresh installation of v1.0.0
+
+These results apply only to v1.0.0. The v1.1.1 check above verified the download and archive contents without repeating the fresh installation.
 
 Downloaded the four named assets anonymously. The archive, installation guide and release notes matched SHA256SUMS.txt. The published tag resolved to [34ce60b](https://github.com/thakshaks/garden_tile/commit/34ce60b624099c448e60bc339b33d22e9c486a14), the commit tested by [GitHub Actions](https://github.com/thakshaks/garden_tile/actions/runs/50854477872).
 
@@ -36,7 +56,3 @@ All six suites exited successfully on the extracted release.
 3. Use a second account to demonstrate the difference between a pending invitation and confirmed membership. Show how removal prevents access to a private post.
 
 Fresh accounts start with little local content. Prepare synthetic accounts and sample listings before a timed presentation. For a short demo, prioritise the recommended plant and private group journey. Live Plant Doctor results, physical phones and a public production deployment were outside this review.
-
-## Submission action
-
-Submit the release page alongside the repository so judges can find the named archive and installation guide.

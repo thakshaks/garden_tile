@@ -4,9 +4,19 @@ Garden Tile helps gardeners choose plants for their area, track growth and share
 
 [![CI](https://github.com/thakshaks/garden_tile/actions/workflows/garden-tile.yml/badge.svg?branch=main)](https://github.com/thakshaks/garden_tile/actions/workflows/garden-tile.yml)
 
-[Download v1.1.1](https://github.com/thakshaks/garden_tile/releases/tag/v1.1.1) · [Try the demo](#explore-a-populated-demo) · [Run locally](#run-locally) · [Developer documentation](#developer-documentation) · [Codex Evidence Pack](docs/Codex-Evidence-Pack.md)
+[Download v1.2.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.2.0) · [Try the demo](#explore-a-populated-demo) · [Run locally](#run-locally) · [Developer documentation](#developer-documentation) · [Codex Evidence Pack](docs/Codex-Evidence-Pack.md)
 
-**Version 1.1.1** updates the [evidence pack](docs/Codex-Evidence-Pack.docx) with model attribution for all eight lifecycle prompts and revises the [submission review](docs/Submission-Review.md). The application and populated demo are unchanged from v1.1.0. [View the passing CI run](https://github.com/thakshaks/garden_tile/actions/runs/50863828963).
+## One-Month Build Challenge
+
+I built Garden Tile solo to answer two questions. What grows well near me? Who in my neighbourhood could use my extra produce? The demo lets you see how local recommendations, private journals and group-only listings work together.
+
+| For judges | Where to start |
+| --- | --- |
+| Run the project | [Runnable release v1.2.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.2.0) and [setup below](#explore-a-populated-demo). No cloud account or API key is required. |
+| Follow the eight stages | [Codex Evidence Pack](docs/Codex-Evidence-Pack.md) · [Word copy](docs/Codex-Evidence-Pack.docx) · [Submission review](docs/Submission-Review.md) |
+| Inspect the work | [Commit history](https://github.com/thakshaks/garden_tile/commits/main/) · [AGENTS.md](AGENTS.md) · [Tests](tests/) · [Release checks](https://github.com/thakshaks/garden_tile/actions/workflows/garden-tile.yml) |
+
+Version 1.2.0 expands the Pune demo and maps the Codex Evidence Pack to all eight challenge stages.
 
 The default stack uses HTTP and development credentials. Follow the [production guide](docs/Production.md) before exposing it to the internet.
 
@@ -14,15 +24,15 @@ The default stack uses HTTP and development credentials. Follow the [production 
 
 Start Docker with Linux containers, Docker Compose v2 and Python 3.10+ installed. The first build needs internet access and a free port 8081. No API key is required.
 
-Download [garden-tile-1.1.1.tar.gz](https://github.com/thakshaks/garden_tile/releases/download/v1.1.1/garden-tile-1.1.1.tar.gz) and follow the [installation and checksum instructions](https://github.com/thakshaks/garden_tile/releases/download/v1.1.1/INSTALL.md). From the download folder, run the commands below. If you already have a checkout, run just the last command from the repository root.
+Download [garden-tile-1.2.0.tar.gz](https://github.com/thakshaks/garden_tile/releases/download/v1.2.0/garden-tile-1.2.0.tar.gz) and follow the [installation and checksum instructions](https://github.com/thakshaks/garden_tile/releases/download/v1.2.0/INSTALL.md). From the download folder, run the commands below. If you already have a checkout, run just the last command from the repository root.
 
 ```sh
-tar -xzf garden-tile-1.1.1.tar.gz
-cd garden-tile-1.1.1
+tar -xzf garden-tile-1.2.0.tar.gz
+cd garden-tile-1.2.0
 python demo.py
 ```
 
-Wait for the sign-in instructions, then open the [gardener demo](http://127.0.0.1:8081/login). The first run creates an isolated project called `garden-tile-demo` with three communities, eight posts, nine journal entries, eleven listings and four upcoming events in a fictional Pune neighbourhood.
+Wait for the sign-in instructions, then open the [gardener demo](http://127.0.0.1:8081/login). The v1.2.0 demo creates an isolated project called `garden-tile-demo` with 14 accounts, six communities, twenty posts, nine journal entries, twenty listings and four upcoming events in a fictional Pune neighbourhood.
 
 Use **Balcony!2026** for these local demo accounts. Keep this sandbox on your machine and use only fictional data. Live Plant Doctor calls are disabled.
 
@@ -34,9 +44,9 @@ Use **Balcony!2026** for these local demo accounts. Keep this sandbox on your ma
 
 Sign out between accounts. Use a separate browser profile if you already use Garden Tile on the same hostname because cookies can span ports. The demo uses port 8081 and its own database, cache and photos. It requires enough Docker memory for a separate stack.
 
-Run `python demo.py stop` to stop the demo while keeping changes. Run `python demo.py` again to resume. An existing populated demo is left alone. If setup was interrupted or you want fresh dates, first confirm the demo contains nothing to keep. **This deletes all data in the demo project** including edits. Run `docker compose -p garden-tile-demo -f compose.yaml down --volumes`, then `python demo.py`.
+Run `python demo.py stop` to stop the demo while keeping changes. Run `python demo.py` again to resume. The first restart of a v1.1.1 demo adds the extra sample accounts and content once. Later restarts preserve your edits. Sign in as isha@example.com to see the Kitchen Herb Circle as its admin. If setup was interrupted or you want fresh dates, first confirm the demo contains nothing to keep. **This deletes all data in the demo project** including edits. Run `docker compose -p garden-tile-demo -f compose.yaml down --volumes`, then `python demo.py`.
 
-With Playwright and Edge installed, run `node tests/demo-e2e.cjs` against a freshly populated demo to verify both layouts and the three sign-ins.
+With Playwright and Edge installed, run `node tests/demo-e2e.cjs` against a freshly populated demo to verify both layouts and five demo accounts.
 
 ## Run locally
 

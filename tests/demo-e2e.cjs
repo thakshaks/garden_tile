@@ -21,22 +21,26 @@ async function check(browser, alias, portal, mobile) {
   await p.getByRole('button', {name:'Sign in', exact:true}).click()
   await p.locator('.avatar').waitFor()
   if (alias === 'demo') {
-    await see('First harvest')
-    assert.equal((await read('community')).groups.length, 3)
+    await see('A shelf full of seedlings')
+    const {posts} = await read('posts')
+    assert.equal(posts.length, 20)
+    assert(posts.some(post => post.title === 'Roses after the rain'))
+    assert.equal((await read('community')).groups.length, 6)
     const {plants} = await read('garden')
     assert.equal(plants.length, 3)
     assert(plants.every(x => x.entries.length === 3 && x.reminders.length && x.entries.some(e => e.photo)))
     assert((await read('location')).trends.includes('cherry tomato'))
     const {stores,items} = await read('market')
-    assert.equal(stores.filter(s => s.kind === 'nursery').length, 2)
+    assert.equal(stores.filter(s => s.kind === 'nursery').length, 4)
     assert(stores.every(s => s.km !== null))
-    assert.equal(items.length, 11)
-    assert.equal(items.filter(i => !i.seller).length, 3)
+    assert.equal(items.length, 20)
+    assert.equal(items.filter(i => !i.seller).length, 6)
     assert(items.every(i => i.photo && i.available))
     await visit('garden')
     await see('Cherry tomato')
     await visit('community')
     await see('Pune Balcony Gardeners')
+    await see('Kitchen Herb Circle')
     await visit('market')
     await see('Fern Lane Nursery')
     await visit('events')
@@ -44,6 +48,17 @@ async function check(browser, alias, portal, mobile) {
     const {events} = await read('events')
     assert.equal(events.filter(e => e.public).length, 2)
     assert.equal(events.filter(e => !e.public).length, 2)
+  } else if (alias === 'isha') {
+    const {groups} = await read('community')
+    assert.equal(groups.find(g => g.name === 'Kitchen Herb Circle').role, 'admin')
+    assert(!(await read('posts')).posts.some(post => post.title === 'First harvest'))
+    const {items} = await read('market')
+    assert(items.some(item => item.name === 'Fresh mint bunch' && item.own))
+    assert(!items.some(item => item.name === 'Cherry tomatoes'))
+  } else if (alias === 'roots') {
+    const {items} = await read('market')
+    assert.deepEqual(items.filter(i => i.own).map(i => i.name).sort(),
+      ['Balcony tomato kit', 'Spearmint duo', 'Sweet basil pot'])
   } else if (alias === 'nursery') {
     assert.equal((await read('market')).items.filter(i => i.own).length, 3)
   } else {
@@ -59,6 +74,8 @@ async function run() {
   try {
     await check(browser, 'demo', '', false)
     await check(browser, 'demo', '', true)
+    await check(browser, 'isha', '', true)
+    await check(browser, 'roots', '/business', false)
     await check(browser, 'nursery', '/business', false)
     await check(browser, 'events', '/organisation', false)
   } finally { await browser.close() }

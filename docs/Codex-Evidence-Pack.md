@@ -2,7 +2,30 @@
 
 A gardener wants to learn what grows nearby, keep a private photo journal and offer surplus produce to neighbours. Garden Tile lets the gardener choose who sees each contribution.
 
-This solo project record pairs excerpts from the developer’s requests with repository evidence through commit 34ce60b. The brief names Understand and Automate. The six intervening labels are a project mapping pending confirmation against the workshop rubric.
+This solo project used Codex for requirements analysis, design, implementation, testing, technical writing and release preparation. Each commit below points to evidence for a challenge stage.
+
+## Challenge stages
+
+| Stage | Goal, work and outcome | Evidence | Commit |
+| --- | --- | --- | --- |
+| 1. Understand | Codex grouped needs by role. Gardeners keep journals private and share produce only in groups they belong to. | [Garden-Tile-Requirements.md](Garden-Tile-Requirements.md) | [8e5f970](https://github.com/thakshaks/garden_tile/commit/8e5f970) |
+| 2. Plan | Map permissions to services and sketch how a gardener opens a nursery and browses its stock on a phone. | [Garden-Tile-Wireframes.docx](Garden-Tile-Wireframes.docx) | [8e5f970](https://github.com/thakshaks/garden_tile/commit/8e5f970) |
+| 3. Build | Implement membership checks in Django and connect React screens to the services. Core enforces group access. | [community.py](../services/core/domain/community.py) | [e8e6aec](https://github.com/thakshaks/garden_tile/commit/e8e6aec) |
+| 4. Test | Check access after removal from a group and local trends after consent changes. Browser tests used synthetic accounts. | [Test-Report.md](Test-Report.md) | [2b77d85](https://github.com/thakshaks/garden_tile/commit/2b77d85) |
+| 5. Review | Compare latency before and after tuning. The short run improved tail latency but cannot predict production capacity. | [Performance-and-Recovery.md](Performance-and-Recovery.md) | [cbf1740](https://github.com/thakshaks/garden_tile/commit/cbf1740) |
+| 6. Document | Write setup and troubleshooting instructions so contributors can run the stack and select targeted checks. | [AGENTS.md](../AGENTS.md) | [34ce60b](https://github.com/thakshaks/garden_tile/commit/34ce60b) |
+| 7. Ship | Package the source and sample data for judges. Verify the download checksum and identify the tested commit. | [Submission-Review.md](Submission-Review.md) | [4bb882e](https://github.com/thakshaks/garden_tile/commit/4bb882e) |
+| 8. Automate | Run service, browser and recovery checks through GitHub Actions. Keep production deployment manual. | [garden-tile.yml](../.github/workflows/garden-tile.yml) | [cbf1740](https://github.com/thakshaks/garden_tile/commit/cbf1740) |
+
+[Run v1.2.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.2.0) | [Model attribution](#codex-model-attribution)
+
+### Version 1.2.0 demo verification
+
+Codex helped expand the [demo data](../infra/seed_demo.py) and add [browser checks](../tests/demo-e2e.cjs) for a group administrator and a nursery. The [workflow](../.github/workflows/garden-tile.yml) checks a new installation and preservation of a user edit across an upgrade. See the release notes for the result.
+
+## Recorded Codex requests
+
+The eight prompt records retain their original activity labels. Design contributes to Plan, monitoring to Review and deployment rehearsal to Ship. Model attribution covers only the quoted requests.
 
 ### 01   Understand the problem
 
@@ -90,9 +113,9 @@ GitHub Actions verified commit 34ce60b. Service tests, browser journeys with sim
 
 ## Codex model attribution
 
-All eight quoted requests used the same Codex model, gpt-6.3-astra, with reasoning effort set to low. The table follows the stage numbers in this pack. Dates reflect when each request was made, so their order differs from the stage sequence.
+All eight quoted requests used the same Codex model, gpt-6.3-astra, with reasoning effort set to low. The table follows the original activity numbers. Dates reflect when each request was made, so their order differs from the stage sequence.
 
-| Stage | Request time (UTC) | Codex model | Effort |
+| Activity | Request time (UTC) | Codex model | Effort |
 | --- | --- | --- | --- |
 | 01  Understand | 2026-12-17 17:16:04 | gpt-6.3-astra | low |
 | 02  Plan | 2026-12-14 13:58:46 | gpt-6.3-astra | low |
@@ -113,4 +136,4 @@ Plant Doctor uses gpt-5.4-mini as its configured default for optional photo anal
 
 [Public repository](https://github.com/thakshaks/garden_tile) · [Successful CI run](https://github.com/thakshaks/garden_tile/actions/runs/50854477872)
 
-[Download Garden Tile v1.0.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.0.0)
+[Download Garden Tile v1.2.0](https://github.com/thakshaks/garden_tile/releases/tag/v1.2.0)

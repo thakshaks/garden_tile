@@ -77,8 +77,53 @@ jobs:
           docker compose ps -a
           docker compose down --volumes --remove-orphans
 
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        install: [fresh, upgrade]
+    env:
+      E2E_CHANNEL: chromium
+      OPENAI_API_KEY: ""
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Prepare browser and disposable demo stack
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+          GARDEN_PORT=8081 docker compose -p garden-tile-demo -f compose.yaml up -d --build --wait --wait-timeout 300
+      - name: Populate the v1.1.1 baseline and save a user edit
+        if: matrix.install == 'upgrade'
+        run: |
+          set -o pipefail
+          core() { docker compose -p garden-tile-demo -f compose.yaml exec -T core python manage.py shell; }
+          git show 4bb882e4b9f267958d8e1400ac9134dc6bd6764a:infra/seed_demo.py | core
+          echo "from domain.models import Post; assert Post.objects.count() == 8; Post.objects.filter(title='First harvest').update(body='Retained edit')" | core
+      - name: Seed twice and verify the demo
+        run: |
+          python3 demo.py
+          python3 demo.py
+          echo "from domain.models import Post, Profile; assert Post.objects.count() == 20 and Profile.objects.count() == 14" | docker compose -p garden-tile-demo -f compose.yaml exec -T core python manage.py shell
+          node tests/demo-e2e.cjs
+      - name: Check the original edit survived
+        if: matrix.install == 'upgrade'
+        run: |
+          echo "from domain.models import Post; assert Post.objects.get(title='First harvest').body == 'Retained edit'" | docker compose -p garden-tile-demo -f compose.yaml exec -T core python manage.py shell
+      - name: Stop the demo
+        if: always()
+        run: python3 demo.py stop
+
   deploy:
-    needs: verify
+    needs: [verify, demo]
     if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
